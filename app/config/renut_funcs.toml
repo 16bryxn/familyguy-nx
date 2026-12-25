@@ -1,9 +1,5 @@
 # legomovie-nx: function boundaries the analysis needs for The LEGO Movie Videogame (title 57520841); Katamari's removed
 # 2026-12-22. Entries come from this game's own censuses (docs/notes.md).
 # legobatman3-nx (2026-12-24): LEGO Movie's entries removed (its addresses); LB3's are added as they are found.
+# familyguy-nx (2026-12-25): LEGO Batman 3's entries removed (its addresses); Family Guy's are added as they are found.
 [functions]
-# Code generation pass 1 (2026-12-24): branch targets in .pdata gaps, reached only by tail branches ("target not in any
-# function"). Each starts with a real instruction after the previous piece's closing b / bctr.
-"0x82B14B00" = { }  # b from 0x82B14C50, 0x82B14D90, 0x82B14ED0, 0x82B1E560; after the b at 0x82B14AFC; cmplwi r4,0 first
-"0x82A81EA8" = { }  # b from 0x82A86ADC, 0x82A86B28; after the b at 0x82A81EA4; lwz r11,56(r3) first
-"0x82CB9BD8" = { }  # b from 0x82525EB8; after mtctr / bctr; four stores then blr (a setter)
