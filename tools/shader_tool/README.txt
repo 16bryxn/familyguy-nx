@@ -2,7 +2,7 @@ legobatman3-nx shader tool
 ==========================
 
 The Switch port carries none of the game's shaders. This tool makes them from your own copy of the game, on your PC,
-once: it writes deko3d_glsl.bin, which goes on the SD card beside legobatman3-nx.nro.
+once: it writes deko3d_glsl.bin, which goes on the SD card beside familyguy-nx.nro.
 
 You need
 - Windows 10 or 11 (64-bit), with the Microsoft Visual C++ Redistributable 2015-2022 (x64), which most PCs have
@@ -19,10 +19,10 @@ Run it
 1. Drag that folder onto "Make shaders.bat" (or double-click it and type the folder).
 2. Wait: it finds the game's shaders (about 11,800 of them), translates them for the Switch and packs them. Expect
    20 minutes to an hour, depending on the PC.
-3. Copy SD_CARD\switch\legobatman3-nx\deko3d_glsl.bin to sdmc:/switch/legobatman3-nx/ on your SD card.
+3. Copy SD_CARD\switch\familyguy-nx\deko3d_glsl.bin to sdmc:/switch/familyguy-nx/ on your SD card.
 
 The console then compiles each shader the first time it is drawn, in the background, and keeps them in its cache
-(sdmc:/switch/legobatman3-nx/cache): the first play-through of an area can hitch briefly, later ones do not.
+(sdmc:/switch/familyguy-nx/cache): the first play-through of an area can hitch briefly, later ones do not.
 deko3d_glsl.bin is made from your game: do not share it.
 
 What is in here: bin\ has Renut's shader translator (XenosRecomp, built from this port's source), SPIRV-Cross, zstd,

@@ -3,11 +3,11 @@
 tools/package_release_ncaa14.py: this port's names and shader tool): the release package, with the checks a release must pass before anything is published.
 
     python tools/package_release_lb3.py --version 1.0.0 [--build app/out/switch-pgo-use] [--out out/release]
-        [--toml dist/switch/legobatman3-nx/legobatman3.toml] [--allow-embedded-shaders]
+        [--toml dist/switch/familyguy-nx/familyguy.toml] [--allow-embedded-shaders]
 
 Writes out/release/legobatman3-nx-<version>/:
-    COPY_TO_SD/switch/legobatman3-nx/legobatman3-nx.nro   the NRO (renut.nro of the build folder)
-    COPY_TO_SD/switch/legobatman3-nx/legobatman3.toml    the player's settings (--toml)
+    COPY_TO_SD/switch/familyguy-nx/familyguy-nx.nro   the NRO (renut.nro of the build folder)
+    COPY_TO_SD/switch/familyguy-nx/familyguy.toml    the player's settings (--toml)
     README.txt, INSTALL.txt                     docs/release/
     LICENSE, THIRD_PARTY_NOTICES.md             the repository's
     shader_tool/                                the PC tool the player runs on their own game folder to make
@@ -131,7 +131,7 @@ def main():
     ap.add_argument('--version', required=True)
     ap.add_argument('--build', default='app/out/switch-pgo-use')
     ap.add_argument('--out', default='out/release')
-    ap.add_argument('--toml', default='dist/switch/legobatman3-nx/legobatman3.toml')
+    ap.add_argument('--toml', default='dist/switch/familyguy-nx/familyguy.toml')
     ap.add_argument('--allow-embedded-shaders', action='store_true')
     a = ap.parse_args()
     problems = []
@@ -195,8 +195,8 @@ def main():
         shutil.rmtree(out)
     sd = os.path.join(out, 'COPY_TO_SD', 'switch', 'legobatman3-nx')
     os.makedirs(sd)
-    shutil.copyfile(nro, os.path.join(sd, 'legobatman3-nx.nro'))
-    shutil.copyfile(os.path.join(ROOT, a.toml), os.path.join(sd, 'legobatman3.toml'))
+    shutil.copyfile(nro, os.path.join(sd, 'familyguy-nx.nro'))
+    shutil.copyfile(os.path.join(ROOT, a.toml), os.path.join(sd, 'familyguy.toml'))
     for src, dst in (('docs/release/README.txt', 'README.txt'), ('docs/release/INSTALL.txt', 'INSTALL.txt'),
                      ('LICENSE', 'LICENSE'), ('THIRD_PARTY_NOTICES.md', 'THIRD_PARTY_NOTICES.md')):
         shutil.copyfile(os.path.join(ROOT, src), os.path.join(out, dst))
@@ -228,7 +228,7 @@ def main():
             if os.path.splitext(m.name)[1].lower() in TEXT_EXT and m.size < (8 << 20):
                 personal(t.extractfile(m).read(), 'source:' + m.name, problems, emails=emails)
 
-    expected = {'COPY_TO_SD/switch/legobatman3-nx/legobatman3-nx.nro', 'COPY_TO_SD/switch/legobatman3-nx/legobatman3.toml', 'README.txt',
+    expected = {'COPY_TO_SD/switch/familyguy-nx/familyguy-nx.nro', 'COPY_TO_SD/switch/familyguy-nx/familyguy.toml', 'README.txt',
                 'INSTALL.txt', 'LICENSE', 'THIRD_PARTY_NOTICES.md', os.path.basename(tgz)} | {r for r, _ in shader_tool}
     sums = []
     for dirpath, _, files in os.walk(out):

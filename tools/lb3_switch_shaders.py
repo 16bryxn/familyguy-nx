@@ -23,7 +23,7 @@ The steps are the build's own (tools/switch_shaders.ps1), on the player's files:
   4. tools/deko3d_shader_package.py (the version 1 package: each shader's GLSL in a zstd frame with a dictionary);
   5. the version 2 package: the same, with the table's numbers for each shader and the build's tag (kInstalledTag).
 Writes <out>/deko3d_glsl.bin (default: an "SD_CARD" folder next to this script's folder, laid out as the card:
-SD_CARD/switch/legobatman3-nx/deko3d_glsl.bin). The file is made from the game: it is the player's, never to be shared.
+SD_CARD/switch/familyguy-nx/deko3d_glsl.bin). The file is made from the game: it is the player's, never to be shared.
 
 Where the programs are: a "bin" folder next to this script's folder (the release's shader tool: XenosRecomp.exe,
 spirv-cross.exe, zstd.exe, shader_common.h, xex_unpack.exe, tt_dat_shaders.exe; dxcompiler.dll from step 0), else the
@@ -316,7 +316,7 @@ def main():
         shutil.rmtree(work, ignore_errors=True)
     say('done in %.0f s: %d shaders (%d vertex inputs, %d literals), %.1f MB' %
         (time.time() - start, n, inputs, literals, os.path.getsize(target) / 1048576))
-    print('\nCopy %s\nto sdmc:/switch/legobatman3-nx/deko3d_glsl.bin on your SD card (beside legobatman3-nx.nro).\n'
+    print('\nCopy %s\nto sdmc:/switch/familyguy-nx/deko3d_glsl.bin on your SD card (beside familyguy-nx.nro).\n'
           'It is made from your game: keep it to yourself.' % target)
 
 
