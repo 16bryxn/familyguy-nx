@@ -57,3 +57,17 @@ is Family Guy's. The same rules (docs/CONTINUING.md "Rules the project kept").
   built_ptr_scan.py (0), direct_calls.py --check, strong overrides = hooks + query hooks, hook_collisions.py
   --only-starts. Tools for 21119: xdk_sigmatch.py find (with legomovie-nx's out/renut_map/xdk_2.0.21250_ncaa_sigs.json
   as leads), d3d_field_votes.py / device_offset_votes.py, hook_arg_audit.py.
+
+## 2026-12-25: M1 code generation
+
+- Host tools copied from legobatman3-nx's tree (git-ignored there too): sdk/out (rexglue.exe and the SDK build),
+  XenosRecomp's dxc-bin, out/deko3d_tools, out/glslang, out/tools, fnv1a64.dll; app/assets/default.xex a copy of the
+  disc's DEFAULT.XEX.
+- Pass 1: 14 unresolved branches ("target not in any function"), each a .pdata gap: 4 functions after a closing b, 6
+  vtable thunks (lwz / lwz +N / mtctr / bctr) at 0x82A20430-0x82A20588, one at the end of a .pdata entry, and three
+  gaps holding a function .pdata does not list (0x82A137A0, 0x82A30520, 0x82A30638: the branch targets inside them).
+  Pass 2: one unresolved conditional branch (0x8266F60C -> 0x8266F5FC): the function 0x8266F5E8 in a gap of thunks.
+  All 15 in app/config/renut_funcs.toml with their evidence; then clean (323 files, 20 s).
+- pointer_fixpoint (empty overrides): pass 1 18,794 gaps, 144 candidates, 128 accepted (14 no code, 2 fragments);
+  pass 2 at the fixpoint. built_ptr_scan then 2 (compare callbacks built with lis / addi and passed in r5 / r6:
+  0x82155058, 0x82813550), added to overrides.toml; then 0 candidates. 37,013 functions registered (24,674 in .pdata).
