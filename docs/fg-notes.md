@@ -71,3 +71,12 @@ is Family Guy's. The same rules (docs/CONTINUING.md "Rules the project kept").
 - pointer_fixpoint (empty overrides): pass 1 18,794 gaps, 144 candidates, 128 accepted (14 no code, 2 fragments);
   pass 2 at the fixpoint. built_ptr_scan then 2 (compare callbacks built with lis / addi and passed in r5 / r6:
   0x82155058, 0x82813550), added to overrides.toml; then 0 candidates. 37,013 functions registered (24,674 in .pdata).
+
+## 2026-12-25: the renderer map, first leads
+
+- tools/xdk_sigmatch.py find with ncaa14-nx's 21250 table (legomovie-nx's out/renut_map/xdk_2.0.21250_ncaa_sigs.json,
+  copied to out/renut_map): 285 of 307 hooks found once each (leads: another XDK), 22 not found; the list in
+  out/renut_map/sigmatch_21250_on_fg.txt. Family Guy's Direct3D (21119 LTCG) is nearly NCAA's: the map is checking
+  leads (each against FG's own state tables and callers, as ncaa14-nx did) plus the 22 by hand.
+- Open: the hook code in this tree is LEGO's (plain D3D9 forms); NCAA's LTCG forms (the BeginCommandBuffer wrapper,
+  the extra-argument hooks, the raw constant hooks) are to be taken from ncaa14-nx where FG needs them.
