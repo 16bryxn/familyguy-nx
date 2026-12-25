@@ -20,8 +20,8 @@ is Family Guy's. The same rules (docs/CONTINUING.md "Rules the project kept").
   .text 9.24 MB, .data 1.46 MB, .tls, and RAD's BINK / BINKCONS / BINKBSS / BINKDATA / RADCODE / RADDATA (Bink linked in).
 - XDK 2.0.21119 for every library (XAPILIB, XBOXKRNL, D3DX9, XGRAPHC, XAUDIO2, XAPOBA, XNET, XMP, XONLINE, XMIC,
   XCAM, XMCOREL), and **D3D9LTCG**: Direct3D linked with link-time code generation, as ncaa14-nx's (2.0.21250), not
-  the LEGO ports' plain D3D9. The renderer map follows ncaa14-nx's method (docs/xdk-notes.md section 4), its
-  addresses re-derived for 21119.
+  the LEGO ports' plain D3D9. The renderer map follows ncaa14-nx's method (ncaa14-nx docs/findings.md finding 4,
+  docs/ncaa14-notes.md "Renut's renderer at NCAA's addresses"), its addresses re-derived for 21119.
 - Imports (tools/phase0/import_census.py against this SDK): 241 (xam 69, xboxkrnl 172); 210 implemented, 14 stubs
   (the Io* device calls, MicDeviceRequest, RmcDeviceRequest, NtWriteFileGather, ObIsTitleObject, ObReferenceObject,
   RtlUpcaseUnicodeChar, XamShowGamerCardUIForXUID), 13 variables, and the same 4 missing as every port (DbgPrint,
@@ -32,3 +32,28 @@ is Family Guy's. The same rules (docs/CONTINUING.md "Rules the project kept").
 - Shaders: 15 containers in the image (7 vertex, 9 pixel headers); tools/renut_shader_dump.py --scan over every .ho
   finds them stored raw: 488 distinct (157 vertex, 331 pixel) with the image's. The player's shader tool can scan the
   archives; PC runs' shader misses will show whether any are stored compressed.
+
+## The renderer map: the plan (from ncaa14-nx, read 2026-12-25)
+
+- ncaa14-nx (21250, D3D9LTCG) mapped by hand: tools/renut_hook_map_ncaa14.txt (82 entries, Katamari sub -> NCAA sub
+  with evidence, read with tools/ppc_dis.py and its scratch tools in its out/renut_map/tools), the state map
+  tools/renut_state_map_ncaa14.txt (222 render / sampler setters from InitializeApiState's two tables, paired by their
+  defaults with tools/renut_state_tables.py), tools/renut_hook_remap_ncaa14.py (bakes the addresses into the
+  BANJO_RENUT_HOOK lines of app/src/renut_engine/gpu/d3d/hooks/*.cpp and gpu/guest/*.cpp) and
+  tools/renut_device_remap_ncaa14.py (device offsets). The XDK signature tables are leads only (they mismatch across
+  XDK builds: docs/xdk-notes.md).
+- LTCG pitfalls it met: Present, BeginRingBig / BeginRingManual, CBlocker_Check and InsertCallback inlined (nothing to
+  hook); draws cloned over one inlined dirty-state flush; CreateVertexShader / CreatePixelShader told apart only by the
+  object offset (+0x368 / +0x28; swapped = black screen, "vertex shader not known"); CreateVertexDeclaration placed by
+  hand; BeginCommandBuffer's 7-argument form (a wrapper); extra LTCG arguments (the dirty mask in SetStreamSource r8,
+  SetTexture r6: tools/ncaa14_hook_arg_reads.py); the game's own constant layer inside the D3D address range.
+- LEGO Batman 3's renderer data still in this tree, to re-derive for Family Guy: tools/renut_hook_map_lb3.txt,
+  tools/renut_device_data_lb3.txt, tools/renut_hook_remap_lb3.py; the data addresses in d3d_native_state.cpp (state
+  and format tables), hooks/device.cpp (kGlobalQwordVa, kVdGlobalDeviceImportSlot, GuestGetCurrentThreadId),
+  hooks/draw.cpp (kFullViewport), hooks/resource.cpp (GameXMemFree, kGameNoLargePagesVa, kFormatTable, kHiZOwnerVa),
+  kDeviceCapsVa; the kDeviceOffset* constants (gpu/d3d/d3d.h), kStateTagChunks (d3d_native.h), kDeviceDeclarationOffset
+  (render/draw.cpp), kDeltaReadChunks (backend/queued.cpp).
+- Checks after the remap (ncaa14-nx): direct_calls.py --redo, post_codegen in full once, hook_bypass_check.py (0),
+  built_ptr_scan.py (0), direct_calls.py --check, strong overrides = hooks + query hooks, hook_collisions.py
+  --only-starts. Tools for 21119: xdk_sigmatch.py find (with legomovie-nx's out/renut_map/xdk_2.0.21250_ncaa_sigs.json
+  as leads), d3d_field_votes.py / device_offset_votes.py, hook_arg_audit.py.
