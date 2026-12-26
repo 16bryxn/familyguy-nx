@@ -560,6 +560,13 @@ REXCVAR_DEFINE_BOOL(prototype_kernel_wait_census, false, "Threading",
                     "Port 678 (prototype-nx; diagnostic, off): log every 10 s the guest's blocking waits (thread, caller, object, time) and who signals those "
                     "objects")
     .lifecycle(rex::cvar::Lifecycle::kInitOnly);
+// familyguy-nx (2026-12-25): the PC has no stall watchdog (app/src/profiler/stall_watch_switch.cpp is the Switch's), and
+// a guest thread that spins without a kernel wait shows in no census line. With this on, each census report also logs
+// every guest thread's call chain (r1, then each frame's saved lr: RexGuestCallChains, the stall dump's).
+REXCVAR_DEFINE_BOOL(familyguy_wait_census_call_chains, false, "Threading",
+                    "With prototype_kernel_wait_census: each 10 s report also logs every guest thread's call chain (diagnostic, off)")
+    .lifecycle(rex::cvar::Lifecycle::kInitOnly);
+extern "C" size_t RexGuestCallChains(char* out, size_t cap);
 namespace wait_census {
 struct Entry {
   uint64_t key = 0;   // thread id << 48 ^ caller << 16 ^ object
@@ -667,6 +674,12 @@ void Report(uint64_t now) {
                           by[j]->thread, by[j]->lr1, by[j]->lr2);
   }
   REXLOG_INFO("[kernel_wait_census] the guest's blocking waits in the last 10 s, longest first:{}", line);
+  if (REXCVAR_GET(familyguy_wait_census_call_chains)) {
+    static char chains[32768];
+    const size_t len = RexGuestCallChains(chains, sizeof(chains));
+    REXLOG_INFO("[kernel_wait_census] every guest thread's call chain (r1, then each frame's saved lr):\n{}",
+                len ? chains : "(none)");
+  }
 }
 }  // namespace wait_census
 

@@ -754,7 +754,7 @@ REXCVAR_DEFINE_BOOL(deadpool_begin_indexed_record, true, "Banjo/Enhancements",
                     "a command buffer goes into that buffer, as BeginVertices' does. false: queued at once, as "
                     "asura-nx's form (and the console never) does")
     .lifecycle(rex::cvar::Lifecycle::kInitOnly);
-BANJO_RENUT_UNHOOKED_HOOK_RAW(sub_BeginIndexedVertices) {
+BANJO_RENUT_HOOK_RAW(sub_8212E470) {  // familyguy-nx: Katamari sub_824A2038, D3DDevice_BeginIndexedVertices: the base's raw sub_BeginIndexedVertices bound by hand (ncaa14-nx's key, its 824A2038): NCAA's body line for line (stream 0 stride from r9 / 4 at +12904, the state flushes li r5,16384 / 17408, then 8213A7A8, the 8704 / 8576 / 8192 packets); unhooked, the guest's flush 8213A7A8 bugchecked with 0xF5 (8213AAA4: a shader with the export bit and no export begun, the device state being the renderer's) before the first movie
   const u32 device = ctx.r3.u32;
   const u32 primitive = ctx.r4.u32;
   const i32 base_vertex = i32(ctx.r5.u32);

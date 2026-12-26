@@ -117,3 +117,41 @@ is Family Guy's. The same rules (docs/CONTINUING.md "Rules the project kept").
   no-large-pages 0x82B9E344, memexport switches 0 (not hooked); GetCurrentThreadId sub_826D4C88, XMemFree
   sub_826D5570. No D3DQuery hooks (no 0xFFFFFEED sentinel in the D3D code; NCAA registers none). The device is
   0x6080 bytes as LB3's and NCAA's (0x6100 allocated and aligned to 128); every device offset spot-checked is the same.
+
+## 2026-12-25: the first PC build and boots (out/pc_runs/boot1-8)
+
+- Shaders: tools/renut_shader_dump.py --scan over the 69 .ho archives gave 487. XenosRecomp crashed (a segfault, no
+  message) on three: vs_3733249011f282e2, a valid header over filler (c5 6e c5 2d ff ff ff ff; 12,938,949 inputs: the
+  dump's scan now rejects a vertex shader whose input list does not fit its info or names a usage past 13), and two
+  real shaders, ps_ad5821c1cb6ae486 and vs_e2eea14f935daf75 (well-formed containers; the translator crashes early,
+  with no output, run alone). Those two are in out/renut_shader_quarantine: open (no debugger here, a release
+  translator). One more, 0x229959B47B811A2F (a runtime capture), fails DXC: the translator writes `ps = saturate();`
+  with no operand: open. The PC build first stopped at the shader cache step; renut.exe links after (89.8 MB).
+- boot1: the game starts, plays audio, reads FMV\V100.BIK; 49 shaders the game makes at run time missing (captured
+  to app/out/pc/shader_capture; the next build adds them) and 477 draws dropped for them; black frames.
+- boot3 (the captures built in): every draw drawn. **The "LOADING ." screen and the legal screen (Activision, Fox,
+  Heavy Iron, the middleware credits) are right.** Then no more frames, the audio going on.
+- The stall: the census (prototype_kernel_wait_census) showed no guest thread blocked on the game's side, so a spin.
+  The PC has no stall watchdog (the Switch's), so `familyguy_wait_census_call_chains` (sdk xboxkrnl_threading.cpp;
+  off by default) logs every guest thread's call chain with each census report. The render thread F8000060 sat in
+  82636888 (a movie frame's draw: SetRenderTarget 82122DD8, Clear 82134130), in three loops on
+  D3DDevice_GetRasterStatus 82130870 (wait for the vertical blank, for its end, for the next one, while
+  0x82AC3914 = 1). GetRasterStatus reads the display's V_COUNTER (0x7FC86530) and viewport (0x7FC86584): the SDK
+  returned the display height for V_COUNTER always, so "in the blank" for ever. **Fixed in the SDK
+  (graphics_system.cpp): V_COUNTER sweeps the frame with the refresh, height + height / 24 lines (720p 750).**
+- boot8, past the blank: `KeBugCheckEx 0xF5` from 8213AAA4 (the SDK's KeBugCheck, RtlRaiseException and C++
+  exception paths now log an error with the guest lr before their break: the earlier runs that stopped with
+  0x80000003 in rex::debug::Break were this). 8213AAA4 is in the D3D draw flush 8213A7A8 (a shader with the export
+  bit, +40 & 0x10, and no export begun: device +13904 = 0). Its callers: BeginVertices, DrawVertices,
+  DrawIndexedVertices (hooked) and 8212E470, unhooked: **BeginIndexedVertices** (NCAA's 824A2038 line for line:
+  +12904 from r9 / 4, the flushes 16384 / 17408 / 8213A7A8, the 8704 / 8576 / 8192 packets). Bound raw (the map's
+  line sub_824A2038, as ncaa14-nx keys it); 324 hooked addresses, 0 bypassed.
+- boot9-10: past the bugcheck, the same stall: the render thread still in 82636888's raster loops. The V_COUNTER change
+  in the SDK's graphics_system.cpp did nothing: with Renut the app installs no graphics system (config.graphics =
+  nullptr), so no handler maps 0x7FC80000 and REX_MM_LOAD_U32 there reads one value always. Reverted; instead
+  **D3DDevice_GetRasterStatus is bound natively (82130870, D3DDevice_GetRasterStatus_hook in hooks/device.cpp)**: the
+  scanline sweeps the frame with the display's refresh (the guest's mode height from +14056 / +14048 / +13952, then a
+  blank of height / 24 lines), InVBlank or ScanLine as the guest's. 325 hooked addresses, 0 bypassed.
+- **boot11: the intro movie plays to the end of the run (150 s), right**: the pirate ship, the split-screen fight,
+  "Press the START button to skip" over it. About 6 game frames a second on the PC throughout (speed is the console's
+  to measure). Next: skip the intro (driven input) to the title and the menus.

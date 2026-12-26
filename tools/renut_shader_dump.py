@@ -59,6 +59,20 @@ def find_shader_headers(data, aligned=True):
         poff, psize = struct.unpack_from(">II", data, o + so)
         if poff + psize != phys:
             continue
+        # familyguy-nx (2026-12-25): a vertex shader's input list must fit its info and name a known usage (0-13).
+        # The unaligned scan of Family Guy's .ho archives found one container (vs_3733249011f282e2) with a valid
+        # header and a body of filler (c5 6e c5 2d ff ff ff ff): 12,938,949 inputs, and XenosRecomp, which indexes its
+        # usage names with the field, crashed on it.
+        if data[o + 3] & 1:
+            if o + so + 0x24 > len(data):
+                continue
+            f18, count = struct.unpack_from(">II", data, o + so + 0x18)
+            end = so + 0x24 + 4 * (f18 + count)
+            if f18 > 64 or count > 64 or end > virt:
+                continue
+            if any((struct.unpack_from(">I", data, o + so + 0x24 + 4 * (f18 + i))[0] >> 12) & 0xF >= 14
+                   for i in range(count)):
+                continue
         hdrs.append(o)
     return hdrs
 

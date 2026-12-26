@@ -1448,6 +1448,41 @@ void D3DDevice_SetPWLGamma_hook(u32 device_va, u32 pwl_va);
 
 // void D3DDevice_SetPWLGamma(D3DDevice*, const D3DPWLGAMMA*) [0x8261FAD0]
 // (TU3's build dropped the unused Flags between them)
+// familyguy-nx (2026-12-25): void D3DDevice_GetRasterStatus(D3DDevice*, D3DRASTER_STATUS*) [Family Guy's 0x82130870].
+// The guest code reads the display's V_COUNTER (0x7FC86530) and viewport size (0x7FC86584): with Renut no graphics
+// system maps that range, so the reads gave one value always, and the game's waits for the vertical blank before its
+// movies (82636AA4 / 82636ABC / 82636AD4, three loops on this call) never ended. Here the scanline sweeps the frame with
+// the display's refresh: the mode's visible lines (the guest's: +14056 - +14048 when set, else +13952), then a blank of
+// lines / 24 (720p: 750 in all, the CEA timing). InVBlank (+0) 1 in the blank, else ScanLine (+4), as the guest's.
+void D3DDevice_GetRasterStatus_hook(u32 device_va, u32 status_va) {
+  auto *status = GuestPtr<be_u32>(status_va);
+  if (!status)
+    return;
+  status[0] = 0u;
+  status[1] = 0u;
+  native::Device d = native::DeviceAt(device_va);
+  u32 height = 0;
+  if (d) {
+    const u32 end = d.W(14056);
+    height = end ? end - d.W(14048) : d.W(13952);
+  }
+  rex::system::X_VIDEO_MODE mode{};
+  rex::kernel::xboxkrnl::VdQueryVideoMode(&mode);
+  if (!height || height > 0x1000)
+    height = std::max(u32(mode.display_height), u32(1));
+  const u32 lines = height + std::max(height / 24, u32(1));
+  const double refresh_hz = std::max(1.0, double(float(mode.refresh_rate)));
+  const u64 period_ns = std::max(u64(1), u64(1e9 / refresh_hz));
+  const u64 now_ns = u64(std::chrono::duration_cast<std::chrono::nanoseconds>(
+                             std::chrono::steady_clock::now().time_since_epoch())
+                             .count());
+  const u32 line = u32((now_ns % period_ns) * lines / period_ns);
+  if (line >= height)
+    status[0] = 1u;
+  else
+    status[1] = line;
+}
+
 void D3DDevice_SetPWLGamma_hook(u32 device_va, u32 pwl_va) {
   native::Device d = native::DeviceAt(device_va);
   if (!d || !pwl_va)
@@ -1546,6 +1581,7 @@ BANJO_RENUT_UNHOOKED_HOOK(sub_8263D4B8, D3DResource_GetDevice_hook);  // D3DReso
 BANJO_RENUT_UNHOOKED_HOOK(sub_82BC8078, D3D_IsFusion_hook);  // D3D_IsFusion  // katamari-nx: not hooked (signature too weak or ambiguous (sub_824903A8 0.56, next 0.43))
 BANJO_RENUT_HOOK(sub_82123480, D3DDevice_SetGammaRamp_hook);  // D3DDevice_SetGammaRamp  // katamari-nx: N&B sub_82636F48, D3DDevice_SetGammaRamp: InitializePresentationParameters calls it, then SetPWLGamma, in N&B's order; sig 0.63 for both  // familyguy-nx: Katamari sub_824DE218, D3DDevice_SetGammaRamp: the two-argument form (ramp in r4), its converter 82138C48 loops 256; InitializePresentationParameters 8213D1E8's first gamma call (8213D424), NCAA's order
 BANJO_RENUT_HOOK(sub_82123550, D3DDevice_SetPWLGamma_hook);  // D3DDevice_SetPWLGamma  // katamari-nx: N&B sub_82637018, D3DDevice_SetPWLGamma: as above  // familyguy-nx: Katamari sub_824DE2F8, D3DDevice_SetPWLGamma: the two-argument form (ramp in r4), its converter 82138CE0 loops 128; InitializePresentationParameters 8213D1E8's second gamma call (8213D484)
+BANJO_RENUT_HOOK(sub_82130870, D3DDevice_GetRasterStatus_hook);  // familyguy-nx: Katamari sub_82130870, D3DDevice_GetRasterStatus: FG's own binding (no line in the base): li 0 into +0 / +4, the mode height from +14056 / +14048 / +13952, V_COUNTER 0x7FC86530 and the viewport 0x7FC86584 read as MMIO; the movie code 82636888 waits on it
 BANJO_RENUT_HOOK(sub_82132B48, Direct3D_CreateDevice_hook);  // Direct3D_CreateDevice  // katamari-nx: N&B sub_82634990, Direct3D_CreateDevice: allocates the 0x5700 device (li r3,22272 / 128 alignment, sub_824D0240), calls the device init sub_824E18D0 (XenonGpu_Initialize, InitializePresentationParameters, InitializeApiState); sig 0.39 because N&B inlines that init  // familyguy-nx: Katamari sub_824D0598, Direct3D_CreateDevice: NCAA sub_82496098; signature (21250 table on 21119)
 BANJO_RENUT_HOOK(sub_82132CC0, D3DDevice_Release_hook);  // D3DDevice_Release  // katamari-nx: N&B sub_82634AE8, signature 1.00 (next 0.59)  // familyguy-nx: Katamari sub_824D0368, D3DDevice_Release: NCAA sub_82496210; signature (21250 table on 21119)
 BANJO_RENUT_HOOK(sub_8213CD68, D3D_XenonGpu_Initialize_hook);  // D3D_XenonGpu_Initialize  // katamari-nx: N&B sub_8264B748, D3D_XenonGpu_Initialize: called by the device init sub_824E18D0 after the -1 words; sig 0.66/0.23  // familyguy-nx: Katamari sub_824ED278, D3D_XenonGpu_Initialize: NCAA sub_824A1DC8; signature (21250 table on 21119)

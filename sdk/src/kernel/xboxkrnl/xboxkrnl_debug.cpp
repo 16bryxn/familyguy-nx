@@ -114,6 +114,17 @@ typedef struct {
   rex::be<uint32_t> catchable_type_array_ptr;
 } x_s__ThrowInfo;
 
+// familyguy-nx (2026-12-25): the guest's return address, for the error lines before each break below (a PC run
+// stopped with 0x80000003 in rex::debug::Break and nothing in the log said which path or from where).
+static uint32_t GuestLr() {
+  if (!XThread::IsInThread())
+    return 0;
+  auto *thread = XThread::GetCurrentThread();
+  if (!thread || !thread->thread_state() || !thread->thread_state()->context())
+    return 0;
+  return uint32_t(thread->thread_state()->context()->lr);
+}
+
 void HandleCppException(ppc_ptr_t<X_EXCEPTION_RECORD> record) {
   // C++ exception.
   // https://blogs.msdn.com/b/oldnewthing/archive/2010/07/30/10044061.aspx
@@ -132,6 +143,8 @@ void HandleCppException(ppc_ptr_t<X_EXCEPTION_RECORD> record) {
   auto catchable_types = REX_KERNEL_MEMORY()->TranslateVirtual<x_s__CatchableTypeArray*>(
       throw_info->catchable_type_array_ptr);
 
+  REXLOG_ERROR("guest C++ exception (RtlRaiseException 0xE06D7363): object {:08X} vftable {:08X}, throw info {:08X}; "
+               "guest lr {:08X}", uint32_t(thrown_ptr), uint32_t(vftable_ptr), uint32_t(throw_info_ptr), GuestLr());
   rex::debug::Break();
 }
 
@@ -149,6 +162,8 @@ void RtlRaiseException_entry(ppc_ptr_t<X_EXCEPTION_RECORD> record) {
 
   // TODO(benvanik): unwinding.
   // This is going to suck.
+  REXLOG_ERROR("guest RtlRaiseException code {:08X} flags {:08X} address {:08X}; guest lr {:08X}", uint32_t(record->code),
+               uint32_t(record->exception_flags), uint32_t(record->exception_address), GuestLr());
   rex::debug::Break();
 }
 
@@ -156,6 +171,8 @@ void KeBugCheckEx_entry(u32 code, u32 param1, u32 param2, u32 param3, u32 param4
   REXKRNL_DEBUG("*** STOP: 0x{:08X} (0x{:08X}, 0x{:08X}, 0x{:08X}, 0x{:08X})", code, param1, param2,
                 param3, param4);
   fflush(stdout);
+  REXLOG_ERROR("guest KeBugCheckEx 0x{:08X} (0x{:08X}, 0x{:08X}, 0x{:08X}, 0x{:08X}); guest lr {:08X}", code, param1, param2,
+               param3, param4, GuestLr());
   rex::debug::Break();
   assert_always();
 }
