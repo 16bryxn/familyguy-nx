@@ -163,3 +163,11 @@ is Family Guy's. The same rules (docs/CONTINUING.md "Rules the project kept").
   background). No error in 300 s; no shader missing (0 waiting; no new capture in the level). In the level the PC
   runs at 60.0 game frames a second (601 a 10 s); the 6 fps of boot11 was the movie and menus only. The game folder
   is unchanged (its 351 files' sizes and times as before the first run).
+- The one shader that never translated, the runtime vertex shader 229959B47B811A2F (in out/renut_shader_dump from a
+  PC run's capture): its declared microcode size (0xCC) runs past its real code into words of 0xC56EC52D / 0xFFFFFFFF
+  (a free-fill pattern, by its look: the capture likely read the shader's memory after the game had released it). The
+  0xFFFFFFFF slots decode as scalar opcode 63, which the Xenos does not define; the translator had no case for it and
+  wrote "ps = saturate();", which DXC refused. XenosRecomp now keeps ps for an undefined scalar opcode (a default
+  case; every defined opcode prints as before, so the other 532 shaders are unchanged). The shader still fails, now
+  on DXC's validation: it never writes the position and reads registers nothing set, so the copy itself is broken.
+  No run has logged a draw waiting for a shader and every picture is right; left out of the cache, as before.

@@ -2310,6 +2310,14 @@ void ShaderRecompiler::recompile(const AluInstruction& instr)
         case AluScalarOpcode::Cos:
             print("cos({})", op(SCALAR_0));
             break;
+
+        // familyguy-nx (2026-12-25): an opcode the Xenos does not define (41, 51-63) had no case, so the line came out
+        // as "ps = saturate();" or "ps = ;" and DXC refused the whole shader: FG's runtime vertex shader
+        // 229959B47B811A2F, whose declared size runs past its real code into filler words (0xC56EC52D / 0xFFFFFFFF;
+        // the 0xFFFFFFFF slots decode as scalar opcode 63). Such a slot keeps ps as it was (RetainPrev's meaning).
+        default:
+            out += "ps";
+            break;
         }
 
         if (instr.scalarSaturate)
