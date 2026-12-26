@@ -22,9 +22,9 @@ The first run makes the other 484; the game then saves the 49 to your SD card, a
 1. Drag your game folder onto "Make shaders.bat" (or double-click it, type the folder, and press Enter at the
    shader_capture question). It takes a few minutes.
 2. Copy SD_CARD\switch\familyguy-nx\deko3d_glsl.bin to sdmc:/switch/familyguy-nx/ on your SD card.
-3. Start the game on the Switch and let it reach the title screen (about 30 seconds; the intro movie and the first
-   screens may be black or have no text this time: that is expected). Close it from the HOME menu.
-   The game has now written sdmc:/switch/familyguy-nx/shader_capture/ (about 49 small files).
+3. Start the game on the Switch and wait about 30 seconds (the screen can stay black this time: that is expected).
+   Close it from the HOME menu. The game has now written sdmc:/switch/familyguy-nx/shader_capture/ (about 48 small
+   files).
 4. Copy that shader_capture folder to your PC, double-click "Make shaders.bat", type your game folder, then the
    shader_capture folder.
 5. Copy the new SD_CARD\switch\familyguy-nx\deko3d_glsl.bin to the SD card again, replacing the first one.

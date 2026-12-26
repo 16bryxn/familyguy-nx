@@ -197,3 +197,10 @@ is Family Guy's. The same rules (docs/CONTINUING.md "Rules the project kept").
   the 69 .ho archives raw, the captures; the two quarantined containers left out; vs_229959b47b811a2f left out when a
   capture holds it. On this PC (with the PC run's captures): 546 containers (500 on the disc: 13 more than the build's
   dump, all translated), 545 shaders, 1.0 MB, 99 s.
+- The release NRO (renut_release_shaders.py --empty-table, build_switch_release.bat: PGO use, LTO, in place,
+  BANJO_RENUT_RELEASE_SHADERS=ON; 72 MB; no profile mismatch; fixed_ctx_check 0 of 38,094). Ryujinx as a new
+  player's card (the DKSH cache, pipeline list and cache folder moved aside): the tool's first run (497 shaders, 102 s)
+  and a 150 s start (a black screen, as expected): shader_capture/ held 48 containers, each byte for byte the PC
+  run's (the 49th, ps_9dc6b1c2a028f421, is on the disc); the second run with --captures on that folder (545, 103 s)
+  and a 620 s run: the title, the menus, the save menu, the first level and its pause menu right, no error, no
+  shader_capture written again.

@@ -351,14 +351,14 @@ def main():
                                    table(os.path.join(work, 'shader_cache_deko3d.cpp')), target)
     if not a.keep_work:
         shutil.rmtree(work, ignore_errors=True)
-    if not captures:
-        print('\nFirst run done. Put deko3d_glsl.bin on your SD card, start the game once and let it reach the title\n'
-              '(about 30 s; the intro movie may stay black this time), quit, then run this again with the SD\'s\n'
-              'shader_capture folder (Make shaders.bat asks for it) for the shaders the game makes while it runs.')
     say('done in %.0f s: %d shaders (%d vertex inputs, %d literals), %.1f MB' %
         (time.time() - start, n, inputs, literals, os.path.getsize(target) / 1048576))
     print('\nCopy %s\nto sdmc:/switch/familyguy-nx/deko3d_glsl.bin on your SD card (beside familyguy-nx.nro).\n'
           'It is made from your game: keep it to yourself.' % target)
+    if not captures:
+        print('\nFirst run done. Put deko3d_glsl.bin on your SD card, start the game once and wait about 30 s (the\n'
+              'screen can stay black this time), close it from HOME, then run this again with the SD\'s shader_capture\n'
+              'folder (Make shaders.bat asks for it) for the shaders the game makes while it runs.')
 
 
 if __name__ == '__main__':

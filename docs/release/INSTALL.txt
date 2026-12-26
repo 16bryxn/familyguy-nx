@@ -42,9 +42,9 @@ once more with the shaders the game saved on the SD card.
    Microsoft's DirectX Shader Compiler (31 MB, from Microsoft's GitHub page), so be online. To run it offline, see
    shader_tool\README.txt.
 3. Copy shader_tool\SD_CARD\switch\familyguy-nx\deko3d_glsl.bin to sdmc:/switch/familyguy-nx/.
-4. Start the game on the Switch (see "Launching") and let it reach the title screen: about 30 seconds. This time the
-   intro movie and the first screens can be black or have no text. That is expected. Close the game from the HOME
-   menu. It has saved sdmc:/switch/familyguy-nx/shader_capture/ (about 49 small files).
+4. Start the game on the Switch (see "Launching") and wait about 30 seconds. This time the screen can stay black
+   (the intro movie and the menus use the shaders it is missing): that is expected. Close the game from the HOME
+   menu. It has saved sdmc:/switch/familyguy-nx/shader_capture/ (about 48 small files).
 5. Second run: copy that shader_capture folder to the PC, double-click Make shaders.bat again, type your game folder,
    then the shader_capture folder.
 6. Copy the new deko3d_glsl.bin to sdmc:/switch/familyguy-nx/ again, replacing the first one. Done. You can delete
