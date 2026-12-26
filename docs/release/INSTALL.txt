@@ -1,84 +1,92 @@
-legobatman3-nx: LEGO Batman 3: Beyond Gotham on the Nintendo Switch -- installation guide
-========================================================================================
+familyguy-nx: Family Guy: Back to the Multiverse on the Nintendo Switch -- installation guide
+=============================================================================================
 
-For version 0.1.0 (2026-12-25).
+For version 0.1.0 (2026-12-26).
 
 You need
 --------
 1. A Switch that runs homebrew under Atmosphere, with a homebrew menu (Sphaira, or the hbmenu that comes with
    Atmosphere).
-2. Your own copy of LEGO Batman 3: Beyond Gotham for the Xbox 360 (the disc), extracted to files. Nothing of the game
-   comes with this port.
+2. Your own copy of Family Guy: Back to the Multiverse for the Xbox 360 (the disc), extracted to files. Nothing of
+   the game comes with this port.
    - Extract the disc image (ISO) to a folder with an XISO tool (extract-xiso, or another tool that writes the files
-     as they are). The folder must contain Default.xex, GAME.DAT, GAME0.DAT, GAME1.DAT and GAME2.DAT (this game has
-     no .HDR files).
-   - Do not apply a title update to Default.xex. The port is built from the disc's own Default.xex.
-3. About 7.5 GB free on the SD card for the game, plus about 1 GB for the shaders and their cache. No game file is
-   over 4 GB, so FAT32 cards work too.
-4. A Windows PC, once, to make the shaders (next sections).
+     as they are). The folder must contain DEFAULT.XEX and the FGUY, FMV and Media folders. The $SystemUpdate folder
+     is not needed.
+   - Do not apply a title update to DEFAULT.XEX. The port is built from the disc's own DEFAULT.XEX.
+3. About 5.2 GB free on the SD card for the game, plus a few hundred MB for the shaders and their cache. No game file
+   is over 4 GB, so FAT32 cards work too.
+4. A Windows PC, for the shaders (next sections).
 
 What goes where
 ---------------
-Copy the package's COPY_TO_SD folder to the root of the SD card. The result:
+Copy the package's COPY_TO_SD folder's contents to the root of the SD card. The result:
 
-sdmc:/switch/legobatman3-nx/legobatman3-nx.nro   the program
-sdmc:/switch/legobatman3-nx/legobatman3.toml     your settings (optional: delete it and the next start writes it
-                                                 again)
-sdmc:/switch/legobatman3-nx/game_root/           your game files: Default.xex, GAME.DAT, GAME0.DAT, GAME1.DAT,
-                                                 GAME2.DAT (and the rest of the disc's files, as they are)
-sdmc:/switch/legobatman3-nx/deko3d_glsl.bin      the game's shaders, made on your PC from your own game files (next
-                                                 section)
+sdmc:/switch/familyguy-nx/familyguy-nx.nro   the program
+sdmc:/switch/familyguy-nx/familyguy.toml     your settings (optional: delete it and the next start writes it again)
+sdmc:/switch/familyguy-nx/game_root/         your game files: DEFAULT.XEX and the FGUY, FMV and Media folders, as
+                                             they are
+sdmc:/switch/familyguy-nx/deko3d_glsl.bin    the game's shaders, made on your PC from your own game files (next
+                                             section)
 
-The shaders (once, on a Windows PC)
------------------------------------
-The package has no shader of the game in it. The shader_tool folder makes them from your own extracted game:
+The shaders (on a Windows PC: two runs)
+---------------------------------------
+The package has no shader of the game in it. The shader_tool folder makes them from your own game. The game makes
+49 of its shaders while it runs (its menus' and its movies'), so the tool runs twice: once on your game files, then
+once more with the shaders the game saved on the SD card.
 
 1. Install Python 3 (python.org; tick "Add python.exe to PATH") and the Microsoft Visual C++ 2015-2022
    Redistributable (x64), if they are not on the PC already.
-2. Double-click shader_tool\Make shaders.bat and give it your extracted game's folder (the one with Default.xex and
-   GAME.DAT), or drag that folder onto the .bat. It finds about 11,800 shaders, translates them and packs them, which
-   takes 30 minutes to an hour and a half. It ends with "done". The first time, it downloads Microsoft's DirectX
-   Shader Compiler (31 MB, from Microsoft's GitHub page), so be online. To run it offline, see shader_tool\README.txt.
-3. Copy the file it made, shader_tool\SD_CARD\switch\legobatman3-nx\deko3d_glsl.bin, to sdmc:/switch/legobatman3-nx/
-   (beside legobatman3-nx.nro).
+2. First run: double-click shader_tool\Make shaders.bat, type your extracted game's folder (the one with DEFAULT.XEX
+   and FGUY), and press Enter at the shader_capture question. Or drag the game folder onto the .bat. It finds about
+   500 shaders, translates them and packs them, in a few minutes, and ends with "done". The first time, it downloads
+   Microsoft's DirectX Shader Compiler (31 MB, from Microsoft's GitHub page), so be online. To run it offline, see
+   shader_tool\README.txt.
+3. Copy shader_tool\SD_CARD\switch\familyguy-nx\deko3d_glsl.bin to sdmc:/switch/familyguy-nx/.
+4. Start the game on the Switch (see "Launching") and let it reach the title screen: about 30 seconds. This time the
+   intro movie and the first screens can be black or have no text. That is expected. Close the game from the HOME
+   menu. It has saved sdmc:/switch/familyguy-nx/shader_capture/ (about 49 small files).
+5. Second run: copy that shader_capture folder to the PC, double-click Make shaders.bat again, type your game folder,
+   then the shader_capture folder.
+6. Copy the new deko3d_glsl.bin to sdmc:/switch/familyguy-nx/ again, replacing the first one. Done. You can delete
+   shader_capture from the SD card.
 
-The file is made from your game: keep it to yourself, like the game files. Without it the game has nothing to draw
-with. Make it again only if a new version of the port says so.
+The files are made from your game: keep deko3d_glsl.bin and shader_capture to yourself, like the game files. Make
+the shaders again only if a new version of the port says so. If something still draws black later, check whether
+shader_capture came back on the SD card, and do steps 5 and 6 again.
 
 Launching
 ---------
 The game needs the whole of the Switch's memory, which the album (applet) launch does not give. Use one of these:
-- A forwarder: in Sphaira, find legobatman3-nx in the homebrew list, press the options button and choose "Install
-  Forwarder". From then on, start the game from its icon on the HOME menu.
-- Title takeover: hold R while starting any retail game, then pick legobatman3-nx in the homebrew menu.
+- A forwarder: in Sphaira, find Family Guy: Back to the Multiverse in the homebrew list, press the options button and
+  choose "Install Forwarder". From then on, start the game from its icon on the HOME menu.
+- Title takeover: hold R while starting any retail game, then pick familyguy-nx in the homebrew menu.
 
 CPU cores: the game's own threads run on three cores. When the launch gives the process the fourth core too (a
 forwarder whose settings allow all four cores, 0-3), the port moves its graphics command work there, which measured
 clearly faster on a console. With three cores it still runs, a little slower.
 
-Clocks: it was tested handheld at CPU 1428 MHz and memory 1600 MHz with sys-clk, the GPU left at the game's own
-setting. Stock clocks work, slower.
+Clocks: stock clocks play at about 29 frames a second with some dips. At CPU 1428 MHz and memory 1600 MHz (sys-clk)
+it holds 30. The GPU was left at the game's own setting in both.
 
 The first minutes
 -----------------
-Each shader variant is compiled the first time it is drawn, in the background, and kept in
-sdmc:/switch/legobatman3-nx/cache/. The first play-through of each area can hitch briefly while that happens. Later
-ones do not.
+Each shader variant is compiled the first time it is drawn, in the background, and kept on the SD card. The first
+time a new effect or area appears, the game can hitch briefly. Later it does not.
 
 Settings
 --------
-legobatman3.toml holds the player's options, each with a comment: the frame-rate cap (frame_cap, "30" by default),
-the button layout (by position as on an Xbox pad, or by letter), the Joy-Con grip, per-player button mapping, and
+familyguy.toml holds the player's options, each with a comment: the frame-rate cap (frame_cap, "30" by default), the
+button layout (by position as on an Xbox pad, or by letter), the Joy-Con grip, per-player button mapping, and
 banjo_show_fps (the frame rate in the corner). Everything else is built into the NRO.
 
 Reporting a problem
 -------------------
-1. In legobatman3.toml, add these two lines:
+1. In familyguy.toml, add these two lines:
        log_level = "info"
        log_file_writer = true
-2. Reproduce the problem, then open an issue on the GitHub page with the files from sdmc:/switch/legobatman3-nx/logs/,
+2. Reproduce the problem, then open an issue on the GitHub page with the files from sdmc:/switch/familyguy-nx/logs/,
    what you did, and your clocks and launch method (forwarder or title takeover, three or four cores).
 3. Set the two lines back (or delete them) to play without logs: logging costs speed.
 A crash writes logs/rex/rex_crash.log even with logging off.
 
-Never attach game files, deko3d_glsl.bin, the cache folder or keys to an issue.
+Never attach game files, deko3d_glsl.bin, shader_capture, the cache folder or keys to an issue.

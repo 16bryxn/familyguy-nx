@@ -1,22 +1,28 @@
 #!/usr/bin/env python3
-"""legobatman3-nx (2026-12-25, the release's shader step; legomovie-nx's tools/legomovie_switch_shaders.py, from
-ncaa14-nx's tools/ncaa14_switch_shaders.py: the same steps on this game's files): the player's deko3d_glsl.bin, made on their PC from their own game files. The release NRO holds no
-game shader and no shader table (BANJO_RENUT_RELEASE_SHADERS with tools/renut_release_shaders.py --empty-table):
-everything the renderer knows about the game's shaders comes from this file, beside the NRO (banjo_renut_deko3d.cpp
-OpenInstalled, package version 2). The console compiles each shader's variants as they are first drawn, in the
-background (the prebuild), and keeps them in its cache.
+"""familyguy-nx (2026-12-26, the release's shader step; legobatman3-nx's tools/lb3_switch_shaders.py, from
+legomovie-nx's and ncaa14-nx's: the same steps on this game's files): the player's deko3d_glsl.bin, made on their PC from
+their own game files. The release NRO holds no game shader and no shader table (BANJO_RENUT_RELEASE_SHADERS with
+tools/renut_release_shaders.py --empty-table): everything the renderer knows about the game's shaders comes from this
+file, beside the NRO (banjo_renut_deko3d.cpp OpenInstalled, package version 2). The console compiles each shader's
+variants as they are first drawn, in the background (the prebuild), and keeps them in its cache.
 
-    python lb3_switch_shaders.py --game <the extracted disc's folder> [--out <folder>] [--keep-work]
-        [--dxc-zip <dxc_2026_11_26.zip>]
+    python fg_switch_shaders.py --game <the extracted disc's folder> [--captures <SD's shader_capture folder> ...]
+        [--out <folder>] [--keep-work] [--dxc-zip <dxc_2026_11_26.zip>]
+
+Two runs (the user's choice, 2026-12-26). Family Guy compiles 49 of its shaders while it runs (its Scaleform menus'
+and its Bink movies' shaders, from HLSL text in DEFAULT.XEX, with the D3DX compiler linked into the game): no file of
+the disc holds them. The first run makes the 484 the disc holds; the game then writes each shader it lacks to
+sdmc:/switch/familyguy-nx/shader_capture/ as it creates it (all 49 in its first seconds: Scaleform and Bink set theirs
+up at start). The second run, with --captures on that folder, makes the package again with them.
 
 0. (the release layout, once) Microsoft's DirectX Shader Compiler, which the tool does not ship: its official release
    zip (v1.10.2611) downloaded from GitHub, or taken from next to the tool / --dxc-zip; checked by size and SHA-256;
    only bin/x64/dxcompiler.dll kept (bin/) with Microsoft's licence texts (licenses/DirectXShaderCompiler/).
 The steps are the build's own (tools/switch_shaders.ps1), on the player's files:
-  1. the shader containers: those of Default.xex's image (bin/xex_unpack.exe, from tools/phase0/xex_unpack.c, writes
-     the decrypted, decompressed image; tools/renut_shader_dump.py finds the containers in it) and those of the
-     archives GAME, GAME0, GAME1 and GAME2 (bin/tt_dat_shaders.exe, from tools/tt_dat_shaders.cpp: no .HDR, the index
-     at the end of each .DAT; every file of every archive, the .360_shaders files and the models), named <vs|ps>_<XXH3_64>.bin;
+  1. the shader containers: those of DEFAULT.XEX's image (bin/xex_unpack.exe, from tools/phase0/xex_unpack.c, writes
+     the decrypted, decompressed image; tools/renut_shader_dump.py finds the containers in it), those of the 69 .ho
+     archives of FGUY (stored raw in them: renut_shader_dump.py --scan) and the --captures folders' (copied as they
+     are), named <vs|ps>_<XXH3_64>.bin; the two the translator crashes on (QUARANTINE) left out;
   2. Renut's XenosRecomp: the pixel shaders' HLSL, then tools/renut_early_alpha.py and tools/pgr3_no_fallthrough.py
      over it, then the translation with DXC (the deko3d SPIR-V, and the shader table: shader_cache_deko3d.cpp);
   3. tools/deko3d_shaders.py --no-uam (SPIRV-Cross to the GLSL uam reads), tools/deko3d_glsl_opt.py (every pass);
@@ -26,9 +32,9 @@ Writes <out>/deko3d_glsl.bin (default: an "SD_CARD" folder next to this script's
 SD_CARD/switch/familyguy-nx/deko3d_glsl.bin). The file is made from the game: it is the player's, never to be shared.
 
 Where the programs are: a "bin" folder next to this script's folder (the release's shader tool: XenosRecomp.exe,
-spirv-cross.exe, zstd.exe, shader_common.h, xex_unpack.exe, tt_dat_shaders.exe; dxcompiler.dll from step 0), else the
-repository's build trees.
-Needs Python 3.8+ and nothing else installed (no pip module: tools/xxh3_py.py names the image's containers).
+spirv-cross.exe, zstd.exe, shader_common.h, xex_unpack.exe; dxcompiler.dll from step 0), else the repository's build
+trees.
+Needs Python 3.8+ and nothing else installed (no pip module: tools/xxh3_py.py names the containers).
 """
 import argparse
 import hashlib
@@ -44,8 +50,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 INSTALLED_TAG = b'renut7-bnxglsl1\0'  # banjo_renut_deko3d.cpp kInstalledTag (16 bytes)
 EXPECTED = None  # set from the run that checked the tool (main's report)
-ARCHIVES = ('GAME', 'GAME0', 'GAME1', 'GAME2')  # .DAT only (LEGO Batman 3 has no .HDR)
-XEX_SIZE, XEX_SHA1 = 9818112, 'a21d45c05f09f4a5e73b5976288e8db1b25e394b'  # the disc's Default.xex (title 57520845)
+ARCHIVE_FOLDER = 'FGUY'  # the .ho archives (shaders stored raw in them)
+# The two containers Renut's XenosRecomp crashes on (docs/fg-notes.md, 2026-12-25: real shaders, open); and the one a
+# capture can hold that never translates (229959B47B811A2F: a released shader's memory, read after the game freed it).
+QUARANTINE = ('ps_ad5821c1cb6ae486', 'vs_e2eea14f935daf75')
+KNOWN_FAILS = ('vs_229959b47b811a2f',)
+XEX_SIZE, XEX_SHA1 = 11907072, '37352c5f900f36674287941a93423383200cba60'  # the disc's DEFAULT.XEX (title 415608C5)
 # The DirectX Shader Compiler: not shipped with the tool. Its first run downloads Microsoft's official release (or takes
 # the zip the player downloaded by hand, next to the tool or --dxc-zip), checks it, and keeps only dxcompiler.dll (in
 # bin/, next to XenosRecomp.exe) and Microsoft's licence texts (licenses/DirectXShaderCompiler/).
@@ -67,13 +77,12 @@ def programs():
     if release_layout():
         return {'xenos': os.path.join(b, 'XenosRecomp.exe'), 'spirv_cross': os.path.join(b, 'spirv-cross.exe'),
                 'zstd': os.path.join(b, 'zstd.exe'), 'common': os.path.join(b, 'shader_common.h'),
-                'xex_unpack': os.path.join(b, 'xex_unpack.exe'), 'tt_dat': os.path.join(b, 'tt_dat_shaders.exe')}
+                'xex_unpack': os.path.join(b, 'xex_unpack.exe')}
     return {'xenos': os.path.join(ROOT, 'app', 'out', 'pc', 'xenos_recomp', 'build', 'XenosRecomp', 'XenosRecomp.exe'),
             'spirv_cross': os.path.join(ROOT, 'out', 'deko3d_tools', 'spirv-cross-build', 'spirv-cross.exe'),
             'zstd': r'C:\devkitPro\msys2\usr\bin\zstd.exe',
             'common': os.path.join(ROOT, 'app', 'thirdparty', 'reblue-XenosRecomp', 'XenosRecomp', 'shader_common.h'),
-            'xex_unpack': os.path.join(ROOT, 'out', 'tools', 'xex_unpack.exe'),
-            'tt_dat': os.path.join(ROOT, 'out', 'tt_dat_shaders.exe')}
+            'xex_unpack': os.path.join(ROOT, 'out', 'tools', 'xex_unpack.exe')}
 
 
 def say(msg):
@@ -88,7 +97,7 @@ def sha256(data):
 def download_dxc():
     import urllib.request
     say('    downloading %s from Microsoft\'s GitHub releases (%.0f MB)' % (DXC_ZIP, DXC_ZIP_SIZE / 1048576))
-    request = urllib.request.Request(DXC_URL, headers={'User-Agent': 'legobatman3-nx-shader-tool'})
+    request = urllib.request.Request(DXC_URL, headers={'User-Agent': 'familyguy-nx-shader-tool'})
     chunks, got, shown = [], 0, 0
     with urllib.request.urlopen(request, timeout=60) as r:
         while True:
@@ -221,21 +230,27 @@ def version2(v1_path, tab, out_path):
 def check_game(game):
     xex = find_ci(game, 'default.xex')
     if not xex:
-        sys.exit('no Default.xex in %s: give the folder of the extracted disc (--game)' % game)
+        sys.exit('no DEFAULT.XEX in %s: give the folder of the extracted disc (--game)' % game)
     if os.path.getsize(xex) != XEX_SIZE or hashlib.sha1(open(xex, 'rb').read()).hexdigest() != XEX_SHA1:
-        say('WARNING: this Default.xex is not the disc\'s (the port is built from that one); the shaders are made anyway')
-    for a in ARCHIVES:
-        if not find_ci(game, a + '.DAT'):
-            sys.exit('no %s.DAT in %s: the extracted disc has it' % (a, game))
-    return xex
+        say('WARNING: this DEFAULT.XEX is not the disc\'s (the port is built from that one); the shaders are made anyway')
+    folder = find_ci(game, ARCHIVE_FOLDER)
+    if not folder or not os.path.isdir(folder):
+        sys.exit('no %s folder in %s: the extracted disc has it' % (ARCHIVE_FOLDER, game))
+    archives = sorted(os.path.join(d, f) for d, _, fs in os.walk(folder) for f in fs if f.lower().endswith('.ho'))
+    if not archives:
+        sys.exit('no .ho archive in %s' % folder)
+    return xex, archives
 
 
 def main():
-    ap = argparse.ArgumentParser(description='Makes deko3d_glsl.bin for legobatman3-nx from your own game files.')
-    ap.add_argument('--game', required=True, help='the folder of the extracted disc (Default.xex, GAME.DAT to GAME2.DAT)')
+    ap = argparse.ArgumentParser(description='Makes deko3d_glsl.bin for familyguy-nx from your own game files.')
+    ap.add_argument('--game', required=True, help='the folder of the extracted disc (DEFAULT.XEX and the FGUY folder)')
+    ap.add_argument('--captures', nargs='*', default=[],
+                    help='shader_capture folders from your SD card (sdmc:/switch/familyguy-nx/shader_capture): the '
+                         'shaders the game made while it ran')
     ap.add_argument('--out', default=os.path.join(ROOT if os.path.isdir(os.path.join(ROOT, 'bin')) else os.getcwd(),
-                                                  'SD_CARD', 'switch', 'legobatman3-nx'))
-    ap.add_argument('--work', default='', help='the working folder (default: _lb3_shader_work in --out)')
+                                                  'SD_CARD', 'switch', 'familyguy-nx'))
+    ap.add_argument('--work', default='', help='the working folder (default: _fg_shader_work in --out)')
     ap.add_argument('--keep-work', action='store_true')
     ap.add_argument('--dxc-zip', default='', help='Microsoft\'s %s, downloaded by hand (default: next to the tool, else '
                                                   'downloaded)' % DXC_ZIP)
@@ -246,10 +261,14 @@ def main():
             sys.exit('missing: %s (%s)' % (p, k))
     game = os.path.abspath(a.game)
     out = os.path.abspath(a.out)
+    captures = [os.path.abspath(c) for c in a.captures]
+    for c in captures:
+        if not os.path.isdir(c):
+            sys.exit('--captures: no folder %s' % c)
     # The working folder: one of this tool's own (a marker file in it), never a folder that was there before.
-    work = os.path.abspath(a.work or os.path.join(out, '_lb3_shader_work'))
-    marker = os.path.join(work, '.lb3_shader_work')
-    xex = check_game(game)
+    work = os.path.abspath(a.work or os.path.join(out, '_fg_shader_work'))
+    marker = os.path.join(work, '.fg_shader_work')
+    xex, archives = check_game(game)
     if release_layout():
         ensure_dxc(os.path.abspath(a.dxc_zip) if a.dxc_zip else '')
     if os.path.exists(work):
@@ -262,17 +281,26 @@ def main():
     os.makedirs(out, exist_ok=True)
     start = time.time()
     containers = os.path.join(work, 'containers')
+    name_re = re.compile(r'(vs|ps)_[0-9A-Fa-f]{16}\.bin')
 
-    say('1/5 finding the shaders (Default.xex, then the archives GAME to GAME2: a few minutes)')
+    say('1/5 finding the shaders (DEFAULT.XEX, then the %d archives of FGUY: a few minutes)' % len(archives))
     image = os.path.join(work, 'image.bin')
-    run([prog['xex_unpack'], xex, image], what='xex_unpack (Default.xex\'s image)')
+    run([prog['xex_unpack'], xex, image], what='xex_unpack (DEFAULT.XEX\'s image)')
     py('renut_shader_dump.py', '--image', image, '--out', containers)
-    os.remove(image)
     in_image = len(os.listdir(containers))
-    run([prog['tt_dat'], game, containers], what='tt_dat_shaders (the archives)')
-    found = len([f for f in os.listdir(containers) if re.fullmatch(r'(vs|ps)_[0-9A-Fa-f]{16}\.bin', f)])
-    say('    %d shader containers (%d in Default.xex)%s' % (found, in_image, '' if EXPECTED is None or found == EXPECTED
-                                                          else ' (the disc has %d: is this the right game?)' % EXPECTED))
+    py('renut_shader_dump.py', '--image', image, '--scan', *archives, '--out', containers)
+    os.remove(image)
+    on_disc = len([f for f in os.listdir(containers) if name_re.fullmatch(f)])
+    if captures:
+        py('renut_shader_dump.py', '--image', os.devnull, '--dumps', *captures, '--out', containers)
+    left_out = []
+    for f in os.listdir(containers):
+        if f[:-4].lower() in QUARANTINE:
+            os.remove(os.path.join(containers, f))
+            left_out.append(f[:-4])
+    found = len([f for f in os.listdir(containers) if name_re.fullmatch(f)])
+    say('    %d shader containers: %d on the disc (%d in DEFAULT.XEX), %d from the captures; %d left out (the '
+        'translator cannot take them)' % (found, on_disc, in_image, found + len(left_out) - on_disc, len(left_out)))
     if not found:
         sys.exit('no shaders found')
 
@@ -287,10 +315,19 @@ def main():
     spirv = os.path.join(work, 'spirv')
     run([prog['xenos'], containers, os.path.join(work, 'shader_cache_deko3d.cpp'), prog['common']],
         env=dict(env, BANJO_HLSL_OVERRIDE=early, BANJO_DEKO3D_SPIRV_DIR=spirv), what='XenosRecomp (the translation)')
-    fails = [f for f in os.listdir(spirv) if f.endswith('.fail')]
     spvs = [f for f in os.listdir(spirv) if f.endswith('.spv')]
-    if fails or len(spvs) != found:
-        sys.exit('%d of %d shaders did not compile (%s)' % (found - len(spvs), found, ', '.join(fails[:5])))
+    made = {f[:-4].lower() for f in spvs}
+    missing = sorted(f[:-4].lower() for f in os.listdir(containers) if name_re.fullmatch(f) and f[:-4].lower() not in made)
+    # A capture can hold a shader the game had already released (KNOWN_FAILS): it never translates, and is left out
+    # (its draws, if any, are skipped). Any other failure stops the tool.
+    unknown = [m for m in missing if m not in KNOWN_FAILS]
+    if unknown:
+        sys.exit('%d of %d shaders did not compile (%s)' % (len(missing), found, ', '.join(unknown[:5])))
+    if missing:
+        say('    %d known broken shader(s) left out: %s' % (len(missing), ', '.join(missing)))
+    for m in missing:
+        os.remove(os.path.join(containers, m + '.bin'))
+    found = len(spvs)
 
     say('3/5 converting them for the Switch (SPIRV-Cross and the GLSL passes)')
     py('deko3d_shaders.py', '--spirv', spirv, '--out', work, '--no-uam', env=dict(env, SPIRV_CROSS=prog['spirv_cross']))
@@ -314,6 +351,10 @@ def main():
                                    table(os.path.join(work, 'shader_cache_deko3d.cpp')), target)
     if not a.keep_work:
         shutil.rmtree(work, ignore_errors=True)
+    if not captures:
+        print('\nFirst run done. Put deko3d_glsl.bin on your SD card, start the game once and let it reach the title\n'
+              '(about 30 s; the intro movie may stay black this time), quit, then run this again with the SD\'s\n'
+              'shader_capture folder (Make shaders.bat asks for it) for the shaders the game makes while it runs.')
     say('done in %.0f s: %d shaders (%d vertex inputs, %d literals), %.1f MB' %
         (time.time() - start, n, inputs, literals, os.path.getsize(target) / 1048576))
     print('\nCopy %s\nto sdmc:/switch/familyguy-nx/deko3d_glsl.bin on your SD card (beside familyguy-nx.nro).\n'

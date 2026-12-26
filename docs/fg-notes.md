@@ -171,3 +171,29 @@ is Family Guy's. The same rules (docs/CONTINUING.md "Rules the project kept").
   case; every defined opcode prints as before, so the other 532 shaders are unchanged). The shader still fails, now
   on DXC's validation: it never writes the position and reads registers nothing set, so the copy itself is broken.
   No run has logged a draw waiting for a shader and every picture is right; left out of the cache, as before.
+
+## 2026-12-26: console run 1, the final build, the release's shaders
+
+- Console run 1 (the user; the training NRO of 7f5e05c4, stock clocks, a Sphaira forwarder with four cores: process
+  cores 0xF, the command stage on core 3; about 40 minutes: all menus, the first level, the start of the second).
+  Levels at 20-29 fps (median about 24), the renderer's thread busy 15-29 ms a frame (about 1,000-1,200 draws a frame),
+  the GPU 7-10 ms. The main thread about 80 % busy, mostly in the game's render setup (sub_821ED278 5.2 %,
+  sub_822001C8 4.6 %, sub_821B73A0 4.2 %, sub_821E7150 3.2 %). No error in the log; no audio error or dropped data.
+  The user: subtitles behind the voices (turned off), and one of Mort's lines silent once.
+- pgo_merge: one stream, 594 .gcda files into pgo-inplace. The PGO-use build (LTO, in place): no profile mismatch,
+  fixed_ctx_check 0 of 38,094, the NRO 73 MB (the training one 97 MB). Ryujinx (fg_emu7_use, 620 s): no error, the
+  main menu, the first level and the pause menu right.
+- Run 2 (the user; that NRO, the fps counter only): "ran great with a few frame dips 24fps ish but plays mostly around
+  29" at stock clocks; at CPU 1428 MHz / memory 1600 MHz "played flawlessly", a mild stutter only while shaders
+  compile.
+- The release's shaders. 49 of the 533 the PC build knows are made by the game at run time: the D3DX HLSL compiler
+  and the Xbox 360 microcode compiler are linked into DEFAULT.XEX, and the sources are text in its image (Scaleform's:
+  cxadd, cxmul, srctex, texgen, mvp; Bink's YUV to RGB: tex0-tex3, consta). Their containers are in no file of the
+  disc (a search of every .ho and the image for each container's first and last bytes: 4 of 49 found, as parts of
+  other containers). Translations of them would be game data in the package, so (the user's choice) the release
+  NRO captures them on the console (Renut's CaptureMissingShader at the shader's create: sdmc:/switch/familyguy-nx/
+  shader_capture/, all of them in the first seconds, as on the PC's boot1) and the player's tool runs a second time
+  with `--captures`. tools/fg_switch_shaders.py: DEFAULT.XEX's image (xex_unpack: identical to the code generator's),
+  the 69 .ho archives raw, the captures; the two quarantined containers left out; vs_229959b47b811a2f left out when a
+  capture holds it. On this PC (with the PC run's captures): 546 containers (500 on the disc: 13 more than the build's
+  dump, all translated), 545 shaders, 1.0 MB, 99 s.

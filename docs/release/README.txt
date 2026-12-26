@@ -1,7 +1,7 @@
-legobatman3-nx: LEGO Batman 3: Beyond Gotham (Xbox 360, title 57520845) on the Nintendo Switch
-==============================================================================================
+familyguy-nx: Family Guy: Back to the Multiverse (Xbox 360, title 415608C5) on the Nintendo Switch
+==================================================================================================
 
-Version 0.1.0 (2026-12-25): the first release.
+Version 0.1.0 (2026-12-26): the first release.
 
 A static recompilation of the Xbox 360 game's code to native ARM code for the Switch, with a Direct3D-level renderer
 on deko3d (the Switch's own graphics API). It is not an emulator: the game's PowerPC code was translated ahead of
@@ -13,29 +13,31 @@ INSTALL.txt has the steps.
 
 State
 -----
-- The game plays on a real Switch (handheld, CPU 1428 MHz, memory 1600 MHz): the picture, music, voices, effects and
-  cutscenes are right.
-- Speed: 30 frames a second in most places, with dips into the mid 20s in the heaviest scenes. The first time an
-  area appears, its new shader variants compile in the background and can hitch briefly. They are cached on the SD
-  card, so it does not happen again.
-- The build is profile-guided and link-time optimised (trained on two console play sessions), with machine-optimised
-  copies of the game's hottest functions and hand-written native code for Direct3D's constant and state writers.
+- The game plays on a real Switch: the story mode's levels, menus, cutscenes, music, voices and effects, with the
+  picture right.
+- Speed: at stock clocks about 29 frames a second most of the time, with dips to about 24 in the heaviest scenes. At
+  CPU 1428 MHz and memory 1600 MHz a steady 30. The first time a shader variant is drawn it compiles in the background
+  and can hitch briefly. It is cached on the SD card, so that does not happen again.
+- The build is profile-guided and link-time optimised (trained on a 40-minute console play session).
 - The game uses all four CPU cores when the launcher gives them (INSTALL.txt, "Launching").
-- Not supported: online play, title updates. DLC is untested.
+- Not supported: online play, title updates. Multiplayer and DLC are untested.
 
 Known issues
 ------------
-- Dips into the mid 20s in the busiest scenes (many characters, effects and large open areas): the game's own CPU
-  work runs out of time there. A higher CPU clock helps.
-- Brief hitches the first time an area appears (the shader variants compiling; see above).
+- Setting up the shaders takes two runs of the PC tool, with one short start of the game in between: the game makes
+  some of its shaders while it runs (INSTALL.txt, "The shaders").
+- Below 30 frames a second the subtitles can fall behind the voices. A higher CPU clock helps.
+- Once, one character's voice line was not heard (the other sounds were). Not reproduced yet.
+- Brief hitches the first time a shader variant is drawn (see above).
 To report a bug: INSTALL.txt, "Reporting a problem".
 
 Credits
 -------
 This port stands on the work of many projects and people:
 
-- legomovie-nx, the same author's port of The LEGO Movie Videogame: this port was cloned from it.
-- renut_nx_ultimate_base and the Switch ports by ChanseyIsTheBest: the base legomovie-nx was cut from, with the fixes
+- legobatman3-nx and legomovie-nx, the same author's LEGO ports: this port was cloned from legobatman3-nx. The
+  renderer's Direct3D map follows ncaa14-nx, the same author's port of NCAA Football 14 (the same Direct3D library).
+- renut_nx_ultimate_base and the Switch ports by ChanseyIsTheBest: the base those ports were cut from, with the fixes
   and optimisations collected from every port before it.
 - ReXGlue SDK by Tom Clay, with portions from Xenia (Ben Vanik and the Xenia contributors): the recompiler and the
   Xbox 360 runtime. BSD-3-Clause.
@@ -44,8 +46,7 @@ This port stands on the work of many projects and people:
 - nfsmw-nx by StevensND (the SDK's Switch layer, the profiling and PGO method), NFSMW Recompiled by madelrandel-blip,
   masseffect-nx by NebadasSwifty, NetherSX2_nx by NaGaa95 (the four-core layout; MIT), and every port whose fixes the
   base carries (THIRD_PARTY_NOTICES.md lists them).
-- lego-lord-of-the-rings-nx by g-brrzzn, lswtcs-nx and legobatman-recomp by surblazer: the other LEGO ports, read
-  for their ideas (nothing of their code is copied). recomp-playbook by g-brrzzn (MIT).
+- recomp-playbook by g-brrzzn (MIT).
 - plume, uam, deko3d and libnx (switchbrew, devkitPro), devkitA64, Dear ImGui, LZ4, ZXC, FFmpeg and libmspack
   (LGPL-2.1), fmt, spdlog, xxHash, toml++, glslang, SPIRV-Tools, SPIRV-Cross, zstd and the other libraries listed
   with their licences in THIRD_PARTY_NOTICES.md.
@@ -57,8 +58,8 @@ are MIT, as their folders say. The source of this exact build is published with 
 libmspack are LGPL: the source and docs/building.md have everything needed to rebuild and relink the NRO with a
 modified version of them.
 
-No affiliation with Microsoft, Nintendo, Warner Bros. Games, TT Games, DC or the LEGO Group. LEGO, LEGO Batman 3:
-Beyond Gotham, Batman and the DC characters are trademarks of their owners. Running homebrew requires custom firmware,
-which violates Nintendo's terms of service and can get a console banned: your call.
+No affiliation with Microsoft, Nintendo, Activision, 20th Century Fox, Fuzzy Door Productions or Heavy Iron Studios.
+Family Guy and its characters are trademarks of their owners. Running homebrew requires custom firmware, which
+violates Nintendo's terms of service and can get a console banned: your call.
 
 Made with help from Claude (Anthropic).

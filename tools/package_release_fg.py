@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""legobatman3-nx (2026-12-25; legomovie-nx's tools/package_release_legomovie.py, from ncaa14-nx's
-tools/package_release_ncaa14.py: this port's names and shader tool): the release package, with the checks a release must pass before anything is published.
+"""familyguy-nx (2026-12-26; legobatman3-nx's tools/package_release_lb3.py, from legomovie-nx's and ncaa14-nx's: this
+port's names and shader tool): the release package, with the checks a release must pass before anything is published.
 
-    python tools/package_release_lb3.py --version 1.0.0 [--build app/out/switch-pgo-use] [--out out/release]
+    python tools/package_release_fg.py --version 1.0.0 [--build app/out/switch-pgo-use] [--out out/release]
         [--toml dist/switch/familyguy-nx/familyguy.toml] [--allow-embedded-shaders]
 
-Writes out/release/legobatman3-nx-<version>/:
+Writes out/release/familyguy-nx-<version>/:
     COPY_TO_SD/switch/familyguy-nx/familyguy-nx.nro   the NRO (renut.nro of the build folder)
     COPY_TO_SD/switch/familyguy-nx/familyguy.toml    the player's settings (--toml)
     README.txt, INSTALL.txt                     docs/release/
@@ -14,7 +14,7 @@ Writes out/release/legobatman3-nx-<version>/:
                                                 deko3d_glsl.bin (Make shaders.bat, tools/, bin/ with XenosRecomp,
                                                 SPIRV-Cross and zstd, licenses/)
     source_<commit>.tgz                         git archive of HEAD (no game data, no generated code: the repo has none)
-    legobatman3-nx-<version>-debug.elf               the unstripped ELF (crash addresses map to it), beside the package
+    familyguy-nx-<version>-debug.elf            the unstripped ELF (crash addresses map to it), beside the package
     SHA256SUMS.txt
 and checks, failing the package on any:
     - the working tree is clean (the source archive is the build's commit) and the NRO is newer than HEAD's commit;
@@ -41,21 +41,21 @@ import tarfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GAME_NAMES = re.compile(r'(?i)(\.xex$|\.xexp$|\.ast$|\.hdr$|(^|/)nxeart$|\.sbs$|\.big$|\.iso$|\.xiso$|\.lz4b$|\.dat$|deko3d_glsl\.bin$|'
                         r'deko3d_shaders\.bin|pipeline_list\.bin$|(^|/)renut_shader_dump(/|$)|shader_capture|'
-                        r'deko3d_variants|(^|/)image\.bin$|(vs|ps)_[0-9a-f]{16}\.bin$|shader_cache_deko3d\.cpp$|'
+                        r'deko3d_variants|(^|/)image\.bin$|\.ho$|\.bik$|\.fsb$|\.fev$|(vs|ps)_[0-9a-f]{16}\.bin$|shader_cache_deko3d\.cpp$|'
                         r'deko3d_glsl_switch\.cpp$|prod\.keys|title\.keys|\.nca$|\.nsp$|\.xci$)')
 # Artwork of a game that must not ship (SHA-256): the base's app/icon/app.ico, Beautiful Katamari's cover (replaced
-# 2026-12-22 by legomovie-nx's own; this port's is tools/switch/icon/make_icon_lb3.py's).
+# 2026-12-22 by legomovie-nx's own; this port's is tools/switch/icon/make_icon_fg.py's).
 OLD_ARTWORK = {'e0de318d95922a5e662ee8aaf36af3dc1f3663df2d27d3904d74b11965ca2c02',
                '022b2ebcbdadead73dd6d9a6ac95d04b581bdee30c4e902343c13bf9b6f25a2c'}  # + the base's katamari_icon.jpg
 # In the package (not the source, whose sdk has the port's own GLSL): no shader in any compiled or translated form.
-PACKAGE_SHADER_NAMES = re.compile(r'(?i)(\.dksh$|\.spv$|\.glsl$|\.hlsl$|_lb3_shader_work)')
+PACKAGE_SHADER_NAMES = re.compile(r'(?i)(\.dksh$|\.spv$|\.glsl$|\.hlsl$|_fg_shader_work)')
 # Nor any part of Microsoft's DirectX Shader Compiler (the shader tool downloads it on the player's PC).
 PACKAGE_DXC_NAMES = re.compile(r'(?i)(dxcompiler\.dll$|dxil\.dll$|dxc\.exe$|dxv\.exe$|dxc_[0-9_]+\.zip$|'
                                r'DirectXShaderCompiler)')
-# The PC shader tool (tools/lb3_switch_shaders.py, run by the player on their own game folder): its scripts, the
+# The PC shader tool (tools/fg_switch_shaders.py, run by the player on their own game folder): its scripts, the
 # GLSL passes' lists, and the programs, from where the port's build has them. Microsoft's DirectX Shader Compiler is not
 # among them (2026-12-11, the user's choice): the tool downloads its official release on the player's PC.
-SHADER_TOOL_SCRIPTS = ('lb3_switch_shaders.py', 'renut_shader_dump.py', 'xxh3_py.py',
+SHADER_TOOL_SCRIPTS = ('fg_switch_shaders.py', 'renut_shader_dump.py', 'xxh3_py.py',
                        'renut_early_alpha.py', 'early_alpha.py', 'pgr3_no_fallthrough.py',
                        'pgr3_no_fallthrough_hashes.txt', 'deko3d_shaders.py', 'deko3d_glsl.py', 'deko3d_glsl_opt.py',
                        'deko3d_shader_package.py', 'noearly_keep.txt', 'gpr32_shaders.txt', 'lightbranch_shaders.txt',
@@ -66,9 +66,8 @@ SHADER_TOOL_BIN = (
     ('spirv-cross.exe', 'out/deko3d_tools/spirv-cross-build/spirv-cross.exe'),
     ('zstd.exe', r'C:\devkitPro\msys2\clang64\bin\zstd.exe'),
     ('libzstd.dll', r'C:\devkitPro\msys2\clang64\bin\libzstd.dll'),
-    # legomovie-nx's: Default.xex's image (tools/phase0/xex_unpack.c) and the archives' containers (tools/tt_dat_shaders.cpp)
+    # DEFAULT.XEX's image (tools/phase0/xex_unpack.c); the .ho archives hold their shaders raw (no reader needed)
     ('xex_unpack.exe', 'out/tools/xex_unpack.exe'),
-    ('tt_dat_shaders.exe', 'out/tt_dat_shaders.exe'),
 )
 # The licences the shader tool's programs come under (licenses/ of the package): each must be there.
 SHADER_TOOL_LICENSES = (
@@ -148,10 +147,9 @@ def main():
     # 2026-12-12: the newest commit that touched anything the NRO is built from: commits of only the docs, the
     # README, the session scripts or this packager need no new build (they are not in the NRO).
     commit_time = int(git('log', '-1', '--format=%ct', '--', '.', ':(exclude)docs', ':(exclude)README.md',
-                          ':(exclude)tools/package_release_lb3.py',
+                          ':(exclude)tools/package_release_fg.py',
                           ':(exclude)tools/session_scripts', ':(exclude)tools/shader_tool',
-                          ':(exclude)tools/lb3_switch_shaders.py', ':(exclude)dist',
-                          ':(exclude)tools/legomovie_switch_shaders.py', ':(exclude)tools/package_release_legomovie.py').decode().strip())
+                          ':(exclude)tools/fg_switch_shaders.py', ':(exclude)dist').decode().strip())
     if os.path.getmtime(nro) < commit_time:
         problems.append('the NRO is older than the last commit of its sources (HEAD %s): build it from this commit'
                         % commit)
@@ -189,11 +187,11 @@ def main():
         if not os.path.isfile(src):
             problems.append('the shader tool: missing %s (%s)' % (rel, src))
 
-    name = 'legobatman3-nx-%s' % a.version
+    name = 'familyguy-nx-%s' % a.version
     out = os.path.join(ROOT, a.out, name)
     if os.path.exists(out):
         shutil.rmtree(out)
-    sd = os.path.join(out, 'COPY_TO_SD', 'switch', 'legobatman3-nx')
+    sd = os.path.join(out, 'COPY_TO_SD', 'switch', 'familyguy-nx')
     os.makedirs(sd)
     shutil.copyfile(nro, os.path.join(sd, 'familyguy-nx.nro'))
     shutil.copyfile(os.path.join(ROOT, a.toml), os.path.join(sd, 'familyguy.toml'))
@@ -205,7 +203,7 @@ def main():
             os.makedirs(os.path.dirname(os.path.join(out, rel)), exist_ok=True)
             shutil.copyfile(src, os.path.join(out, rel))
     tgz = os.path.join(out, 'source_%s.tgz' % commit)
-    archive = git('archive', '--format=tar.gz', '--prefix=legobatman3-nx-%s/' % commit, 'HEAD')
+    archive = git('archive', '--format=tar.gz', '--prefix=familyguy-nx-%s/' % commit, 'HEAD')
     open(tgz, 'wb').write(archive)
     debug_elf = os.path.join(ROOT, a.out, '%s-debug.elf' % name)
     if os.path.isfile(elf):
