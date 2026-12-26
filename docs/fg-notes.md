@@ -155,3 +155,11 @@ is Family Guy's. The same rules (docs/CONTINUING.md "Rules the project kept").
 - **boot11: the intro movie plays to the end of the run (150 s), right**: the pirate ship, the split-screen fight,
   "Press the START button to skip" over it. About 6 game frames a second on the PC throughout (speed is the console's
   to measure). Next: skip the intro (driven input) to the title and the menus.
+- boot12-14 (driven input, `--input_script`): START past the intro and the title ("Press START to play"), the save
+  ("Saving..."), the main menu, Story Mode, New Game, the loading screen, the first cutscene (skipped with START), then
+  **the first level (the college party) plays**: "New objective: Talk to Mort", walking (left stick), the camera
+  (right stick), shooting (RT: the ray gun's ammo 18 -> 15 -> 12), the weapon change (Y: the frying pan), the pause
+  menu (START) and back. The picture is right in every capture (outlines, shadows, the HUD, the blurred pause
+  background). No error in 300 s; no shader missing (0 waiting; no new capture in the level). In the level the PC
+  runs at 60.0 game frames a second (601 a 10 s); the 6 fps of boot11 was the movie and menus only. The game folder
+  is unchanged (its 351 files' sizes and times as before the first run).

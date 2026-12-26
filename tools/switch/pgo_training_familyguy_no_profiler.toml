@@ -1,4 +1,4 @@
-# legobatman3-nx: the PGO training run's fallback options: as pgo_training_familyguy.toml without the sampling CPU
+# familyguy-nx (from legobatman3-nx): the PGO training run's fallback options: as pgo_training_familyguy.toml without the sampling CPU
 # profiler (in Ryujinx the profiler stalls the game; on the console it ran in legomovie-nx's run 2). STEPS.txt says
 # when to use it: rename it familyguy.toml over the other.
 log_level = "info"
@@ -9,7 +9,7 @@ banjo_cpu_profiler = false
 banjo_show_fps = true
 switch_perf_count_calls = false
 
-# LEGO Batman 3: Beyond Gotham for the Switch: your options. Every other setting is built into the NRO
+# Family Guy: Back to the Multiverse for the Switch: your options. Every other setting is built into the NRO
 # (app/familyguy_switch_defaults.toml). Delete this file and the game writes it again at the next start.
 
 # Frame rate cap: "Game" (the game's own presentation interval, as on the Xbox 360), "Off" (no cap) or a number of

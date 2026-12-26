@@ -1,4 +1,4 @@
-# legobatman3-nx (from legomovie-nx): the Switch package. Adapted 2026-12-22 from katamari-nx's tools/package_switch.ps1 (the base, as
+# familyguy-nx (from legobatman3-nx and legomovie-nx): the Switch package. Adapted 2026-12-22 from katamari-nx's tools/package_switch.ps1 (the base, as
 # ncaa14-nx carries it), cut down to what this port has: no configs/ set, no DLC, no guard NRO, no forwarder NPDM.
 #   builds/<date>_<time>_<name>/
 #     COPY_TO_SD_switch_familyguy-nx/   familyguy-nx.nro, familyguy.toml (dist/switch/familyguy-nx: the player's options
@@ -42,7 +42,7 @@ if ($GameRoot) {
     if ($LASTEXITCODE -ge 8) { throw "robocopy of the game files failed ($LASTEXITCODE)" }
 } else {
     Set-Content -Path (Join-Path $sd "game_root\PUT_YOUR_GAME_FILES_HERE.txt") -Encoding ascii -Value `
-        "Extract your own LEGO Batman 3: Beyond Gotham (Xbox 360) disc here: Default.xex, GAME.DAT, GAME0.DAT, GAME1.DAT, GAME2.DAT and the rest (README.txt)."
+        "Extract your own Family Guy: Back to the Multiverse (Xbox 360) disc here: DEFAULT.XEX and the FGUY, FMV and Media folders (README.txt)."
 }
 if (Test-Path $elf) { Copy-Item $elf (Join-Path $out "familyguy-nx.elf") }
 Copy-Item (Join-Path $root "dist\switch\README.txt") $out

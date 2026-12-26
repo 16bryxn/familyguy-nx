@@ -1,4 +1,4 @@
-# LEGO Batman 3: Beyond Gotham for the Switch (legobatman3-nx): the fixed settings, compiled into the NRO (app/CMakeLists.txt,
+# Family Guy: Back to the Multiverse for the Switch (familyguy-nx, from legobatman3-nx): the fixed settings, compiled into the NRO (app/CMakeLists.txt,
 # KATAMARI_BUILTIN_CONFIG, the base's name) and applied before the SD card's familyguy.toml, which holds the player's
 # options (app/familyguy_switch.toml). Made 2026-12-22 from katamari-nx's fixed settings (the base's renderer and
 # performance keys) without Katamari's own keys (its native functions at its addresses, fur shells, hand-written
