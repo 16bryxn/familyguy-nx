@@ -1,0 +1,19 @@
+# familyguy-nx (2026-12-25): FG's guest DATA addresses for the renderer, one per LB3 address in
+# tools/renut_device_data_lb3.txt (same names). Columns: name, LB3's address, FG's address, the FG code that forms it
+# (read in FG's image, out/renut_image.bin, base 0x82000000). Function addresses are the ones in
+# tools/renut_hook_map_fg.txt. The device layout is LB3's (and NCAA's): the device is 0x6080 bytes (CreateDevice
+# 82132B48 allocates 0x6100 and aligns to 128, memset 24704), and every offset checked reads the same field.
+kRenderStateTable           0x83834280  0x82AC3150  InitializeApiState 8213CF78's first loop (lwz 14000(r3)), 12-byte records, cmplwi 404 (101 records); every record and default equal to NCAA's 0x83E46C20
+kSamplerStateTable          0x83834740  0x82AC3610  InitializeApiState 8213CF78's second loop (lwz 24392(r3)), cmplwi 80 (20 records); every record and default equal to NCAA's 0x83E470E0
+kFormatTable                0x822889E0  0x820D3590  LockSurface 8212CFB8's callers' layout reads (Lock2DSurface 8212D0B4: lis 0x820D / addi 13712, indexed (format & 63) * 2, lbzx at +1); 64 entries (128 bytes) equal to NCAA's 0x82003170
+kGlobalQwordVa              0x83834908  0x82AC3820  Direct3D_CreateDevice 82132B9C: lis 0x82AC / `ld r11,14368(r11); std r11,11008(r31)`
+kVdGlobalDeviceImportSlot   0x820006B8  0x820007BC  LockResource 8212F5D8 (22 reads in the D3D code): lis 0x8200 / lwz 1980 unless the process type (82A5C56C) is 2, then lwz 1984 (VdGlobalXamDevice); the image holds the resolved 0xFFCAE000 there (Katamari's VdGlobalDevice value)
+kFullViewport               0x8228A264  0x820D3614  the image's one {0, 0, 0xFFFF, 0xFFFF, 0.0, 1.0}; 8213668C passes it (lis 0x820D / addi 13844 into r4) to SetViewport 82122B20
+kHiZOwnerVa                 0x83B055BC  0x82BEA968  CreateSurface 8212DAF8 reads it and sets it to 1 (lwz / stw -22168 off lis 0x82BF, 8212DC20 / 8212DC38); 8212F3BC stores it back, 8212D5A0 reads it
+kGameNoLargePagesVa         0x83B052A4  0x82B9E344  the two XPhysicalAlloc wrappers 826D44B0 and 826D4428 (lis 0x82BA / lwz -7356; `rlwinm r11,r11,0,3,1` / `rlwinm r5,r5,0,3,1` while set, then MmAllocatePhysicalMemoryEx)
+kSkipExportNanVertex        0x83B05A34  0           BeginExport / EndExport are not hooked in FG (their guest code runs): only the export handlers read the switch
+kSkipExport512Pixels        0x83B05A30  0           as above
+kDeviceCapsVa               0           0           FG's GetDeviceCaps is not bound either
+# Functions the renderer calls (REX_IMPORT): GuestGetCurrentThreadId sub_826D4C88 (`lwz r11,256(r13); lwz r3,332(r11);
+# blr`), GameXMemFree sub_826D5570 (the only target of a call after lis r4,0xB180: 8 sites; XMemAlloc 826D5438). No
+# D3DQuery hooks: no D3D function holds the 0xFFFFFEED sentinel (as NCAA, which registers none).

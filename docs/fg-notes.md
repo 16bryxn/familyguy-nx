@@ -80,3 +80,40 @@ is Family Guy's. The same rules (docs/CONTINUING.md "Rules the project kept").
   leads (each against FG's own state tables and callers, as ncaa14-nx did) plus the 22 by hand.
 - Open: the hook code in this tree is LEGO's (plain D3D9 forms); NCAA's LTCG forms (the BeginCommandBuffer wrapper,
   the extra-argument hooks, the raw constant hooks) are to be taken from ncaa14-nx where FG needs them.
+
+## 2026-12-25: the renderer map (tools/renut_hook_map_fg.txt, tools/renut_hook_remap_fg.py)
+
+- The map is LB3's 340 lines with FG's addresses: 285 signature leads, 13 placed by hand, 42 left unhooked
+  (295 hooked, 45 unhooked after the remap; a rerun changes nothing). Every state lead checked against FG's
+  InitializeApiState 8213CF78 tables (render 0x82AC3150, sampler 0x82AC3610): 220 of 220 the same record, every
+  default equal to NCAA's. The two the signatures missed placed by their table records: SetRenderState_BlendFactor
+  82120C68 (render 17), SetSamplerState_MipMapLodBias 82122560 (sampler 7).
+- By hand (renut_best_match against ncaa14-nx's generated tree, then read): InitializePresentationParameters 8213D1E8
+  (0.94; the device init 8213DB88 calls XenonGpu_Initialize 8213CD68, it, InitializeApiState 8213CF78: NCAA's order),
+  KickOff 82137CB8 (0.85; calls KickOffSegment 82137878 and BlockOnFence 82137DB8; 82 D3D callers), KickOffSegment
+  82137878 (0.86), LockResource 8212F5D8, LockSurface 8212CFB8, Lock2DSurface 8212D078, Lock3DSurface 8212D108.
+- Gamma: the sigmatch's one double hit (82123480, 82123550) split by the converters: SetGammaRamp 82123480 (converter
+  82138C48 loops 256), SetPWLGamma 82123550 (82138CE0 loops 128), both the two-argument form (ramp in r4), not LB3's
+  Flags form: bound to D3DDevice_SetGammaRamp_hook / D3DDevice_SetPWLGamma_hook.
+- **The locks are the base's form**, not NCAA's or LB3's: LockResource(resource, type r4 = 14, level r5, base r6,
+  mips r7, address r8, size r9, flags r10, cache flags sp+84), LockSurface(texture, slice r4, level r5, flags r6,
+  outputs r7-r10), Lock2DSurface(texture, slice r4, level r5, locked rect r6, rect r7, flags r8): no unused second
+  argument. Bound to LockResource_hook, D3D_LockSurface_hook, D3D_Lock2DSurface_hook (not the _unused forms).
+- Shader creates checked (NCAA's had them swapped): CreateVertexShader 82126048 memsets and copies to +0x368 and calls
+  XGRegisterVertexShader 82125F50; CreatePixelShader 82125C68 copies to +0x28 and calls XGRegisterPixelShader 82125C30.
+- Not linked as functions (LTCG put them in the game's code): CreateVertexBuffer / CreateIndexBuffer (no 0x82800000
+  data attributes in the D3D range), the buffer locks and unlocks (LockResource's only caller is LockSurface,
+  UnlockResource 8212F8F0's only callers are the texture unlock 8212D9A8 and Surface_UnlockRect 8212DD80). The buffer
+  unlock handler only drops the lock count, which the inline code does too. No AcquireThreadOwnership /
+  ReleaseThreadOwnership: the owner word +11016 is stored by CreateDevice and a Suspend / Resume shaped pair
+  (82132DC8 / 82132E60: the device lock +15348, a notify routine called with 2 / 1; one game caller each).
+- Left unhooked as NCAA leaves them (the same LTCG family): InsertCallback, BeginRingBig / Manual, CBlocker_Check,
+  Present, Surface_GetDesc, ResetAllState, BlockUntilIdle, the boolean and integer constant setters, Begin / EndExport,
+  DrawIndexedTessellatedVertices. FG's D3D code never stores the command buffer word +13920 (only reads it): no
+  command buffer recording, so Begin / End / RunCommandBuffer stay unhooked as in LB3. BeginIndexedVertices (NCAA's
+  raw hook) is not placed: open, if a PC run shows missing immediate-mode draws.
+- Data addresses (tools/renut_device_data_fg.txt): render / sampler tables above, format table 0x820D3590 (equal to
+  NCAA's), global qword 0x82AC3820, VdGlobalDevice slot 0x820007BC, full viewport 0x820D3614, HiZ owner 0x82BEA968,
+  no-large-pages 0x82B9E344, memexport switches 0 (not hooked); GetCurrentThreadId sub_826D4C88, XMemFree
+  sub_826D5570. No D3DQuery hooks (no 0xFFFFFEED sentinel in the D3D code; NCAA registers none). The device is
+  0x6080 bytes as LB3's and NCAA's (0x6100 allocated and aligned to 128); every device offset spot-checked is the same.
