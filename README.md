@@ -32,7 +32,8 @@ generated from a game.
 - The shaders take two runs of the PC tool, with one short start of the game in between: the game compiles 49 of its
   shaders (its Scaleform menus' and its Bink movies') while it runs, from text in DEFAULT.XEX, so no disc file holds
   them. The game saves them to the SD card and the second run adds them.
-- Below 30 fps the subtitles can fall behind the voices. A higher CPU clock helps.
+- The subtitles fell behind the voices on the training build at stock clocks. At CPU 1428 MHz / memory 1600 MHz
+  they keep up; at stock clocks on this build it is not checked yet.
 - Once, one character's voice line was not heard (the rest of the sound was). Not reproduced yet.
 - Brief hitches the first time a shader variant is drawn.
 

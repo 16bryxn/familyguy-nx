@@ -19,7 +19,8 @@ four cores). At stock clocks about 29 fps most of the time, with dips to about 2
   YUV-to-RGB ones. No disc file holds their containers, and translations of them would be game data, so the release
   NRO saves them to `shader_capture/` on the SD (Renut's CaptureMissingShader, at create time; the game makes all of
   them in its first seconds) and the tool's second run (`--captures`) adds them.
-- **Subtitles fall behind the voices below 30 fps** (the user's report, run 1). Not looked into: the guess is a game
+- **Subtitles fell behind the voices** in run 1 (the training build, stock clocks); in run 2 at CPU 1428 MHz / memory
+  1600 MHz they keep up (the user, 2026-12-26), at stock clocks not checked yet. Not looked into: the guess is a game
   clock that advances by a clamped frame time while the voices play in real time.
 - **One voice line was silent once** (Mort's, run 1). The log had no audio error or dropped data. Not reproduced.
 - **Shader variants compile on the console** the first time each is drawn (a brief hitch), as in the other ports.

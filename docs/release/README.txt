@@ -26,7 +26,8 @@ Known issues
 ------------
 - Setting up the shaders takes two runs of the PC tool, with one short start of the game in between: the game makes
   some of its shaders while it runs (INSTALL.txt, "The shaders").
-- Below 30 frames a second the subtitles can fall behind the voices. A higher CPU clock helps.
+- The subtitles fell behind the voices on the training build at stock clocks. At CPU 1428 MHz / memory 1600 MHz
+  they keep up; at stock clocks on this build it is not checked yet.
 - Once, one character's voice line was not heard (the other sounds were). Not reproduced yet.
 - Brief hitches the first time a shader variant is drawn (see above).
 To report a bug: INSTALL.txt, "Reporting a problem".
